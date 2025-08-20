@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3 class="mb-0">My Tasks</h3>
+  <div>
+    <a class="btn btn-outline-secondary me-2" href="{{ url_for('tasks') }}">All</a>
+    <a class="btn btn-outline-secondary me-2" href="{{ url_for('tasks', status='pending') }}">Pending</a>
+    <a class="btn btn-outline-secondary" href="{{ url_for('tasks', status='completed') }}">Completed</a>
+  </div>
+</div>
+<div class="mb-3">
+  <a class="btn btn-success" href="{{ url_for('create_task') }}">+ New Task</a>
+</div>
+<div class="row g-3">
+  {% for t in tasks %}
+  <div class="col-md-6">
+    <div class="card card-rounded shadow-sm h-100">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <h5 class="card-title {{ 'text-decoration-line-through text-muted' if t.completed }}">
+              {{ t.title }}
+            </h5>
+            <p class="mb-1">
+              {% if t.due_date %}
+                Due: <strong>{{ t.due_date.strftime('%Y-%m-%d') }}</strong>
+              {% else %}
+                <em>No due date</em>
+              {% endif %}
+            </p>
+            <span class="badge {{ 'bg-success' if t.completed else 'bg-warning text-dark' }}">
+              {{ 'Completed' if t.completed else 'Pending' }}
+            </span>
+          </div>
+          <div class="text-end">
+            <form method="post" action="{{ url_for('toggle_task', task_id=t.id) }}" class="d-inline">
+              <button class="btn btn-sm btn-outline-primary">Toggle</button>
+            </form>
+            <a href="{{ url_for('edit_task', task_id=t.id) }}" class="btn btn-sm btn-outline-secondary">Edit</a>
+            <form method="post" action="{{ url_for('delete_task', task_id=t.id) }}" class="d-inline" onsubmit="return confirm('Delete this task?')">
+              <button class="btn btn-sm btn-outline-danger">Delete</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="col-12">
+    <div class="alert alert-info">No tasks yet. Create your first task!</div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
